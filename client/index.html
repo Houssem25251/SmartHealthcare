@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Hospital</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Smart Hospital</h1>
+    <label>Patient
+      <select id="patient">
+        <option value="P001">P001 Ahmed Mansour</option>
+        <option value="P002">P002 Sana Gharbi</option>
+        <option value="P003">P003 Mehdi Jlassi</option>
+      </select>
+    </label>
+  </header>
+
+  <nav>
+    <button data-tab="portal" class="active">Patient portal (REST)</button>
+    <button data-tab="insurance">Insurance (SOAP)</button>
+    <button data-tab="doctor">Doctor (GraphQL)</button>
+    <button data-tab="emergency">Emergency (gRPC)</button>
+  </nav>
+
+  <p id="status" role="status"></p>
+
+  <main>
+    <section id="portal">
+      <h2>Free slots</h2>
+      <div id="slots"></div>
+      <h2>My appointments</h2>
+      <div id="appointments"></div>
+      <h2>My profile</h2>
+      <form id="profile">
+        <label>Phone <input name="phone"></label>
+        <label>Address <input name="address"></label>
+        <button>Save</button>
+      </form>
+      <h2>My prescriptions</h2>
+      <div id="prescriptions"></div>
+    </section>
+
+    <section id="insurance" hidden>
+      <label>Medical act <select id="act1" class="act"></select></label>
+      <button id="verify">Check coverage</button>
+      <button id="issue">Issue care sheet</button>
+      <label>Compare with <select id="act2" class="act"></select></label>
+      <button id="compare">Compare</button>
+      <button id="history">Show history</button>
+      <div id="soapResult"></div>
+    </section>
+
+    <section id="doctor" hidden>
+      <label>Department
+        <select id="department"><option value="">All</option><option>Cardiology</option><option>Pneumology</option></select>
+      </label>
+      <label>Risk
+        <select id="risk"><option value="">All</option><option>HIGH</option><option>MEDIUM</option><option>LOW</option></select>
+      </label>
+      <button id="refresh">Refresh</button>
+      <div id="dashboard"></div>
+    </section>
+
+    <section id="emergency" hidden>
+      <p>Send one sensor reading for the selected patient.</p>
+      <form id="sensor">
+        <label>Heart rate <input name="heartRate" type="number" value="180" required></label>
+        <label>SpO2 % <input name="spo2" type="number" value="97" required></label>
+        <label><input name="fall" type="checkbox"> Fall detected</label>
+        <button>Send reading</button>
+      </form>
+      <div id="alerts"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

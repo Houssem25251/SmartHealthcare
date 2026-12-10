@@ -1,0 +1,31 @@
+// Contract of the gRPC telemetry service
+syntax = "proto3";
+
+package telemetry;
+
+service Telemetry {
+  // The sensor streams measurements, the server streams alerts back
+  rpc StreamVitals (stream Vital) returns (stream Alert);
+  // Last measurement received for a patient
+  rpc GetLatestVital (PatientRequest) returns (Vital);
+}
+
+message Vital {
+  string patientId = 1;
+  int32 heartRate = 2;   // beats per minute
+  int32 spo2 = 3;        // blood oxygen, in %
+  bool fall = 4;
+  string timestamp = 5;
+}
+
+message Alert {
+  string patientId = 1;
+  string type = 2;       // CARDIAC, RESPIRATORY or FALL
+  string value = 3;
+  string severity = 4;   // HIGH or CRITICAL
+  string timestamp = 5;
+}
+
+message PatientRequest {
+  string patientId = 1;
+}

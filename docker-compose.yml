@@ -1,0 +1,54 @@
+services:
+  rest:
+    build: ./services/rest-appointments
+    environment: { DATA_DIR: /data }
+    volumes: [rest-data:/data]
+    ports: ["3001:3001"]
+
+  soap:
+    build: ./services/soap-records
+    environment: { DATA_DIR: /data }
+    volumes: [soap-data:/data]
+    ports: ["3002:3002"]
+
+  grpc:
+    build: ./services/grpc-telemetry
+    environment: { ORCHESTRATOR_URL: "http://orchestrator:3004" }
+    ports: ["50051:50051"]
+
+  graphql:
+    build:
+      context: .
+      dockerfile: services/graphql-dashboard/Dockerfile
+    environment:
+      DATA_DIR: /data
+      REST_URL: http://rest:3001
+      SOAP_URL: http://soap:3002/cnam
+      GRPC_URL: grpc:50051
+    volumes: [graphql-data:/data]
+    ports: ["3003:3003"]
+
+  orchestrator:
+    build: ./orchestrator
+    environment:
+      REST_URL: http://rest:3001
+      SOAP_URL: http://soap:3002/cnam
+      GRAPHQL_URL: http://graphql:3003/graphql
+    ports: ["3004:3004"]
+
+  gateway:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    environment:
+      REST_URL: http://rest:3001
+      SOAP_BASE: http://soap:3002
+      GRAPHQL_BASE: http://graphql:3003
+      GRPC_URL: grpc:50051
+    ports: ["8080:8080"]
+    depends_on: [rest, soap, grpc, graphql, orchestrator]
+
+volumes:
+  rest-data:
+  soap-data:
+  graphql-data:

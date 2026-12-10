@@ -1,0 +1,152 @@
+openapi: 3.0.3
+info:
+  title: Patient portal and appointments
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080/api/rest
+    description: Through the API Gateway
+  - url: http://localhost:3001
+    description: Direct
+paths:
+  /slots:
+    get:
+      summary: List free slots
+      responses:
+        '200':
+          description: Free slots
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Slot' } }
+  /appointments:
+    get:
+      summary: List appointments
+      responses:
+        '200':
+          description: Appointments
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Appointment' } }
+    post:
+      summary: Book an appointment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [patientId, slotId]
+              properties:
+                patientId: { type: string, example: P001 }
+                slotId: { type: integer, example: 1 }
+      responses:
+        '201': { description: Booked }
+        '400': { description: Invalid request }
+        '404': { description: Slot not found }
+        '409': { description: Slot already booked }
+  /appointments/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    put:
+      summary: Move an appointment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [slotId]
+              properties: { slotId: { type: integer } }
+      responses:
+        '200': { description: Updated }
+        '404': { description: Appointment not found }
+        '409': { description: New slot not available }
+    delete:
+      summary: Cancel an appointment
+      responses:
+        '204': { description: Cancelled }
+        '404': { description: Appointment not found }
+  /patients/{id}:
+    parameters:
+      - { $ref: '#/components/parameters/PatientId' }
+    get:
+      summary: Read a profile
+      responses:
+        '200':
+          description: Profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Patient' }
+        '404': { description: Patient not found }
+    put:
+      summary: Update contact details
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                phone: { type: string }
+                address: { type: string }
+      responses:
+        '200': { description: Updated }
+        '400': { description: Invalid request }
+        '404': { description: Patient not found }
+  /patients/{id}/prescriptions:
+    parameters:
+      - { $ref: '#/components/parameters/PatientId' }
+    get:
+      summary: Prescription history, newest first
+      responses:
+        '200':
+          description: Prescriptions
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Prescription' } }
+  /ambulances:
+    post:
+      summary: Send an ambulance to a patient
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [patientId]
+              properties: { patientId: { type: string, example: P001 } }
+      responses:
+        '201': { description: Ambulance sent }
+        '404': { description: Patient not found }
+components:
+  parameters:
+    PatientId: { name: id, in: path, required: true, schema: { type: string, example: P001 } }
+  schemas:
+    Slot:
+      type: object
+      properties:
+        id: { type: integer }
+        doctor: { type: string }
+        specialty: { type: string }
+        date: { type: string }
+        available: { type: integer }
+    Appointment:
+      type: object
+      properties:
+        id: { type: integer }
+        patientId: { type: string }
+        slotId: { type: integer }
+    Patient:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        phone: { type: string }
+        address: { type: string }
+    Prescription:
+      type: object
+      properties:
+        id: { type: integer }
+        patientId: { type: string }
+        medicine: { type: string }
+        dosage: { type: string }
+        date: { type: string }

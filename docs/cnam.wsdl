@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions name="CnamService"
+  targetNamespace="http://hospital.tn/cnam"
+  xmlns="http://schemas.xmlsoap.org/wsdl/"
+  xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+  xmlns:tns="http://hospital.tn/cnam"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+
+  <types>
+    <xsd:schema targetNamespace="http://hospital.tn/cnam" elementFormDefault="qualified">
+      <xsd:element name="verifierDroitsCNAM">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="identifiantUnique" type="xsd:string"/>
+          <xsd:element name="codeActe" type="xsd:string"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="verifierDroitsCNAMResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="droitsOuverts" type="xsd:boolean"/>
+          <xsd:element name="tauxRemboursement" type="xsd:int"/>
+          <xsd:element name="montantActe" type="xsd:decimal"/>
+          <xsd:element name="montantRembourse" type="xsd:decimal"/>
+          <xsd:element name="message" type="xsd:string"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="emettreFeuilleDeSoins">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="identifiantUnique" type="xsd:string"/>
+          <xsd:element name="codeActe" type="xsd:string"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="emettreFeuilleDeSoinsResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="numeroFeuille" type="xsd:int"/>
+          <xsd:element name="dateEmission" type="xsd:string"/>
+          <xsd:element name="montantRembourse" type="xsd:decimal"/>
+          <xsd:element name="message" type="xsd:string"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="consulterHistorique">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="identifiantUnique" type="xsd:string"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="consulterHistoriqueResponse">
+        <xsd:complexType><xsd:sequence>
+          <!-- maxOccurs="unbounded" means: a list -->
+          <xsd:element name="feuille" minOccurs="0" maxOccurs="unbounded">
+            <xsd:complexType><xsd:sequence>
+              <xsd:element name="numero" type="xsd:int"/>
+              <xsd:element name="codeActe" type="xsd:string"/>
+              <xsd:element name="montantRembourse" type="xsd:decimal"/>
+              <xsd:element name="date" type="xsd:string"/>
+            </xsd:sequence></xsd:complexType>
+          </xsd:element>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="comparerGaranties">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="identifiantUnique" type="xsd:string"/>
+          <xsd:element name="codeActe1" type="xsd:string"/>
+          <xsd:element name="codeActe2" type="xsd:string"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="comparerGarantiesResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="resteACharge1" type="xsd:decimal"/>
+          <xsd:element name="resteACharge2" type="xsd:decimal"/>
+          <xsd:element name="message" type="xsd:string"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+    </xsd:schema>
+  </types>
+
+  <message name="VerifierDroitsRequest">
+    <part name="parameters" element="tns:verifierDroitsCNAM"/>
+  </message>
+  <message name="VerifierDroitsResponse">
+    <part name="parameters" element="tns:verifierDroitsCNAMResponse"/>
+  </message>
+
+  <message name="EmettreFeuilleRequest">
+    <part name="parameters" element="tns:emettreFeuilleDeSoins"/>
+  </message>
+  <message name="EmettreFeuilleResponse">
+    <part name="parameters" element="tns:emettreFeuilleDeSoinsResponse"/>
+  </message>
+
+  <message name="HistoriqueRequest">
+    <part name="parameters" element="tns:consulterHistorique"/>
+  </message>
+  <message name="HistoriqueResponse">
+    <part name="parameters" element="tns:consulterHistoriqueResponse"/>
+  </message>
+
+  <message name="ComparerRequest">
+    <part name="parameters" element="tns:comparerGaranties"/>
+  </message>
+  <message name="ComparerResponse">
+    <part name="parameters" element="tns:comparerGarantiesResponse"/>
+  </message>
+
+  <portType name="CnamPortType">
+    <operation name="verifierDroitsCNAM">
+      <input message="tns:VerifierDroitsRequest"/>
+      <output message="tns:VerifierDroitsResponse"/>
+    </operation>
+    <operation name="emettreFeuilleDeSoins">
+      <input message="tns:EmettreFeuilleRequest"/>
+      <output message="tns:EmettreFeuilleResponse"/>
+    </operation>
+    <operation name="consulterHistorique">
+      <input message="tns:HistoriqueRequest"/>
+      <output message="tns:HistoriqueResponse"/>
+    </operation>
+    <operation name="comparerGaranties">
+      <input message="tns:ComparerRequest"/>
+      <output message="tns:ComparerResponse"/>
+    </operation>
+  </portType>
+
+  <binding name="CnamBinding" type="tns:CnamPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="verifierDroitsCNAM">
+      <soap:operation soapAction="verifierDroitsCNAM"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+    <operation name="emettreFeuilleDeSoins">
+      <soap:operation soapAction="emettreFeuilleDeSoins"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+    <operation name="consulterHistorique">
+      <soap:operation soapAction="consulterHistorique"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+    <operation name="comparerGaranties">
+      <soap:operation soapAction="comparerGaranties"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+  </binding>
+
+  <service name="CnamService">
+    <port name="CnamPort" binding="tns:CnamBinding">
+      <soap:address location="http://localhost:3002/cnam"/>
+    </port>
+  </service>
+</definitions>

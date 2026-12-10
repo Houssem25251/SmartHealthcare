@@ -1,0 +1,11 @@
+{
+  "name": "smart-healthcare",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "setup": "node scripts.js setup",
+    "start": "node scripts.js start",
+    "sensor": "node services/grpc-telemetry/sensor.js P001 --crisis",
+    "test": "node tests/e2e.js"
+  }
+}

@@ -1,0 +1,79 @@
+# Contract of the GraphQL dashboard (SDL)
+
+enum RiskLevel {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+type Patient {
+  id: ID!
+  name: String
+  phone: String
+  address: String
+  department: String!
+  pathology: String!
+  riskLevel: RiskLevel!
+  "From the gRPC service"
+  latestVitals: Vitals
+  "From the REST service"
+  treatment: [Prescription!]
+  "From the SOAP service"
+  careHistory: [CareSheet!]
+  "Most recent first"
+  alerts(limit: Int = 5): [Intervention!]!
+}
+
+type Vitals {
+  heartRate: Int!
+  spo2: Int!
+  fall: Boolean!
+  timestamp: String!
+}
+
+type Prescription {
+  medicine: String!
+  dosage: String!
+  date: String!
+}
+
+type CareSheet {
+  numero: Int!
+  codeActe: String!
+  montantRembourse: Float!
+  date: String!
+}
+
+type Intervention {
+  id: ID!
+  patientId: ID!
+  type: String!
+  value: String!
+  severity: String!
+  covered: Boolean!
+  insuranceMessage: String!
+  action: String!
+  careSheetNumber: Int
+  createdAt: String!
+}
+
+input InterventionInput {
+  patientId: ID!
+  type: String!
+  value: String!
+  severity: String!
+  covered: Boolean!
+  insuranceMessage: String!
+  action: String!
+  careSheetNumber: Int
+}
+
+type Query {
+  patients(department: String, pathology: String, riskLevel: RiskLevel): [Patient!]!
+  patient(id: ID!): Patient
+  interventions(patientId: ID): [Intervention!]!
+}
+
+type Mutation {
+  publishIntervention(input: InterventionInput!): Intervention!
+}
