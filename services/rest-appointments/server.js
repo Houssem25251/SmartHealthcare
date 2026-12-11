@@ -1,4 +1,3 @@
-// REST service: appointments, patient profile, prescriptions, ambulances
 const express = require('express');
 const path = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
@@ -7,7 +6,6 @@ const app = express();
 const PORT = process.env.PORT || 3001;
 app.use(express.json());
 
-// ---------- Database ----------
 const db = new DatabaseSync(path.join(process.env.DATA_DIR || __dirname, 'hospital.db'));
 
 db.exec(`
@@ -54,7 +52,6 @@ const findPatient = id => db.prepare('SELECT * FROM patients WHERE id = ?').get(
 const setAvailable = (slotId, value) =>
   db.prepare('UPDATE slots SET available = ? WHERE id = ?').run(value, slotId);
 
-// ---------- Slots and appointments (CRUD) ----------
 app.get('/slots', (req, res) => {
   res.json(db.prepare('SELECT * FROM slots WHERE available = 1 ORDER BY date').all());
 });
@@ -107,7 +104,6 @@ app.delete('/appointments/:id', (req, res) => {
   res.status(204).end();
 });
 
-// ---------- Patients and prescriptions ----------
 app.get('/patients/:id', (req, res) => {
   const patient = findPatient(req.params.id);
   if (!patient) return res.status(404).json({ error: 'Patient not found' });
@@ -125,7 +121,6 @@ app.put('/patients/:id', (req, res) => {
     return res.status(400).json({ error: 'phone and address must be text' });
   }
 
-  // COALESCE keeps the old value when we receive nothing
   db.prepare('UPDATE patients SET phone = COALESCE(?, phone), address = COALESCE(?, address) WHERE id = ?')
     .run(phone ?? null, address ?? null, req.params.id);
   res.json(findPatient(req.params.id));
@@ -136,7 +131,6 @@ app.get('/patients/:id/prescriptions', (req, res) => {
     .all(req.params.id));
 });
 
-// ---------- Ambulances (used by the emergency workflow) ----------
 app.post('/ambulances', (req, res) => {
   const { patientId } = req.body || {};
   const patient = typeof patientId === 'string' ? findPatient(patientId) : undefined;
